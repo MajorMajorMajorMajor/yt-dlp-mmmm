@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 
 from .fragment import FragmentFD
 from ..postprocessor.ffmpeg import EXT_TO_OUT_FORMATS, FFmpegPostProcessor
@@ -443,7 +444,7 @@ class FFmpegFD(ExternalFD):
 
         selected_formats = info_dict.get('requested_formats') or [info_dict]
         for i, fmt in enumerate(selected_formats):
-            is_http = re.match(r'https?://', fmt['url'])
+            is_http = urllib.parse.urlparse(fmt['url']).scheme in ('http', 'https')
             cookies = self.ydl.cookiejar.get_cookies_for_url(fmt['url']) if is_http else []
             if cookies:
                 args.extend(['-cookies', ''.join(
@@ -523,6 +524,11 @@ class FFmpegFD(ExternalFD):
             # ffmpeg does not support proxy usage otherwise
             if is_http:
                 args += proxy_args
+                if self.params.get('nocheckcertificate'):
+                    args += ['-tls_verify', '0']
+                # ffmpeg<9 did not verify TLS certificates by default
+                elif ffpp._features.get('needs_tls'):
+                    args += ['-tls_verify', '1']
             args += [*self._configuration_args((f'_i{i + 1}', '_i')), '-i', url]
 
         if not (start_time or end_time) or not self.params.get('force_keyframes_at_cuts'):

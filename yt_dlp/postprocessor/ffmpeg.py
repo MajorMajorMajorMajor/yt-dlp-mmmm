@@ -178,6 +178,11 @@ class FFmpegPostProcessor(PostProcessor):
             # https://github.com/FFmpeg/FFmpeg/commit/67c886222f5fcb4c53d6f5a8b41faec8668b6229
             # https://github.com/FFmpeg/FFmpeg/blob/67c886222f5fcb4c53d6f5a8b41faec8668b6229/libavformat/version_major.h
             'no_chunk': is_outdated_version(lavf_runtime_version, '62.12.100', False),
+            # TLS certificates were not verified by default until ffmpeg n9.0 / libavformat 63.1.100
+            # https://github.com/FFmpeg/FFmpeg/commit/9549c9ad79ee399ff469a420223d4b6118498f7e
+            # https://github.com/FFmpeg/FFmpeg/commit/47e9d68e203fc5e1ecec0607f39ecfcecce14296
+            # https://github.com/FFmpeg/FFmpeg/blob/47e9d68e203fc5e1ecec0607f39ecfcecce14296/libavformat/version_major.h
+            'needs_tls': is_outdated_version(lavf_runtime_version, '63.1.100', False),
             'libcurl': libcurl,
         }
         return ver, features
